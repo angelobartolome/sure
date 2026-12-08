@@ -347,9 +347,20 @@ class InvestmentStatement
     )
   end
 
+  # How many investment accounts #period_return_trend leaves out of the
+  # period because a balance it reads has no rate into the family currency.
+  # Zero when everything converts, which is the ordinary case.
+  def period_return_unconvertible_count(period: Period.current_month)
+    period_return_unconvertible_account_ids(period).length
+  end
+
+  # An account with a balance in a currency that has no rate into the family
+  # currency is left out of both legs, so the start value and the flows cover
+  # the same accounts. #period_return_unconvertible_count says how many were
+  # left out, so a caller can show the figure as partial.
   def period_return_trend(period: Period.current_month)
     currency = family.currency
-    account_ids = investment_account_ids
+    account_ids = investment_account_ids - period_return_unconvertible_account_ids(period)
     return nil if account_ids.empty?
 
     absolute_return = ActiveRecord::Base.connection.select_value(
@@ -406,6 +417,30 @@ class InvestmentStatement
       current: Money.new(start_value + absolute_return, currency),
       previous: Money.new(start_value, currency)
     )
+  end
+
+  # Portfolio value (cash + holdings) over the period, in family currency.
+  #
+  # Charted from the *historical* account scope, so a disabled broker keeps its
+  # history up to its cut-off date. The last point therefore diverges from
+  # #portfolio_value (visible accounts only) whenever a disabled account still
+  # carries a non-zero balance. See HistoricalScope for the rationale.
+  def value_series(period: Period.last_30_days)
+    fetch_series(:value, period) { |builder| builder.balance_series }
+  end
+
+  # Holdings-only value (portfolio value minus cash) over the period.
+  def holdings_value_series(period: Period.last_30_days)
+    fetch_series(:holdings_value, period) { |builder| builder.holdings_balance_series }
+  end
+
+  # Unrealized gains (market value minus cost basis) over the period.
+  def gains_series(period: Period.last_30_days)
+    fetch_series(:gains, period) { |builder| builder.gains_series }
+  end
+
+  def historical_scope
+    @historical_scope ||= HistoricalScope.new(family, user: user)
   end
 
   # The snapshot before each current holding, keyed by the current holding's
@@ -474,12 +509,201 @@ class InvestmentStatement
     )
   end
 
+  # Time- and money-weighted returns, volatility, drawdown and the drivers
+  # breakdown for the family's investment accounts over `period`.
+  #
+  # The engine is read-only and cached, so it is safe from a GET.
+  #
+  # ACCOUNT SCOPE. The *historical* scope, matching #value_series and the
+  # net-worth series: a closed or disabled account keeps its history up to its
+  # cut-off date instead of vanishing from the return. Returns and the value
+  # chart are measured over the same accounts -- the alternative let a family
+  # that closed a large account see a return history contradicting its own
+  # chart.
+  #
+  # `active_until_dates` is what carries the cut-off: Portfolio::DailyReturns
+  # stops counting an account's balances and flows after its date, so the
+  # account contributes the days it was real and nothing after.
+  #
+  # The default period is the family's month, which starts on its custom
+  # month-start day when it has one (`Period.current_month_for`), as the
+  # period picker's default does.
+  def performance(period: Period.current_month_for(family))
+    Portfolio::Performance.new(
+      family: family,
+      account_ids: historical_scope.account_ids,
+      period: period,
+      user: user,
+      active_until_dates: historical_scope.active_until_dates
+    )
+  end
+
+  # What return method each account's data can support, keyed by account id.
+  # Callers must not quote a figure an account's scope does not support.
+  #
+  # Same historical scope as #performance, and for the same reason: an account
+  # whose history is inside the aggregate return must have a scope a reader can
+  # look up, or the per-account breakdown silently omits a contributor to the
+  # total it sits beside.
+  def return_scopes(period: Period.current_month_for(family))
+    Portfolio::ReturnScope.resolve_all(
+      accounts: historical_scope.accounts, period: period,
+      active_until_dates: historical_scope.active_until_dates
+    )
+  end
+
+  # Realised profit and loss over the period, by the month it was crystallised.
+  #
+  # Same historical scope, and for the same reason #performance gives: a
+  # realised-P&L timeline printed beside a return figure must be measured over
+  # the same accounts, or the two quietly describe different portfolios.
+  def realized_gains(period: Period.current_month_for(family))
+    Portfolio::RealizedGains.new(
+      accounts: historical_scope.accounts,
+      period: period,
+      currency: family.currency,
+      active_until_dates: historical_scope.active_until_dates
+    )
+  end
+
   # Investment accounts
   def investment_accounts
-    @investment_accounts ||= report_accounts.where(accountable_type: %w[Investment Crypto])
+    @investment_accounts ||= report_accounts.where(accountable_type: HistoricalScope::INVESTMENT_ACCOUNTABLE_TYPES)
   end
 
   private
+    # Two layers of caching, mirroring BalanceSheet::NetWorthSeriesBuilder:
+    # Rails.cache across requests, plus a per-instance memo so a single
+    # dashboard render that asks for the same series twice runs one query.
+    #
+    # Every series is trimmed to the first date any linked account in the
+    # scope has history for: the balance rows before a broker's first snapshot
+    # are zeros, and charting them shows a portfolio that appears from nothing
+    # on the day the connection was made. The earliest start, not the common
+    # one, so linking a new broker does not erase the history of an older
+    # one, open or closed. A period that ends before that start has nothing
+    # to chart, and its series is empty.
+    def fetch_series(kind, period)
+      @series_cache ||= {}
+      @series_cache[[ kind, period.start_date, period.end_date ]] ||= Rails.cache.fetch(series_cache_key(kind, period)) do
+        series = yield(series_builder(period))
+        trimmed = Balance::LinkedInvestmentSeriesNormalizer.trim_to_supported_history(
+          series,
+          account_ids: historical_scope.account_ids,
+          history_start: series_history_start
+        )
+        trimmed.equal?(series) && before_supported_history?(series) ? empty_series(series) : trimmed
+      end
+    end
+
+    # The trim hands a series back untrimmed when none of its points reach the
+    # supported start, as well as when it starts on or after it.
+    def before_supported_history?(series)
+      return false if series.values.empty?
+
+      start_date = Balance::LinkedInvestmentSeriesNormalizer.supported_history_start_for(historical_scope.account_ids, series_history_start)
+      start_date.present? && series.values.last.date < start_date
+    end
+
+    def empty_series(series)
+      Series.new(
+        start_date: series.start_date,
+        end_date: series.end_date,
+        interval: series.interval,
+        values: [],
+        favorable_direction: series.favorable_direction
+      )
+    end
+
+    # The trim fetch_series applies, read by its cache key too, so a series
+    # cached under one trim is never served under another.
+    def series_history_start
+      :earliest
+    end
+
+    def series_builder(period)
+      Balance::ChartSeriesBuilder.new(
+        account_ids: historical_scope.account_ids,
+        account_active_until_dates: historical_scope.active_until_dates,
+        currency: family.currency,
+        period: period,
+        favorable_direction: "up"
+      )
+    end
+
+    # Beyond the family key (sync time and accounts.updated_at), the key
+    # carries a version for each table the series reads that can change
+    # without a sync or an account write:
+    #
+    # - shares (every kind): revoking a share deletes a row, which changes
+    #   neither maximum(:updated_at) nor accounts.updated_at, and a key built
+    #   from those alone would keep serving a series that still counts the
+    #   revoked account.
+    # - holdings (every kind): the gains series reads holdings.cost_basis,
+    #   which a manual cost-basis edit, an unlock or a security remap
+    #   rewrites in place. Every series is also trimmed to the supported
+    #   history start, which provider holdings' dates and securities
+    #   decide, so deleting or remapping a holding can move the value and
+    #   holdings-value charts' first date without a sync.
+    # - exchange rates (every kind): every series is converted to the family
+    #   currency, and the exchange-rate job stores or backfills a rate
+    #   without a sync or an account write, as the net worth series' keys
+    #   allow for.
+    # - the history trim (every kind): it decides the series' first point, and
+    #   nothing else in the key moves when only the trim does.
+    # - the date format and locale (every kind): a cached series holds its
+    #   formatted date strings.
+    #
+    # The family currency and the accounts' status version come from
+    # family.build_cache_key.
+    def series_cache_key(kind, period)
+      key = [
+        "investment_statement_#{kind}_series",
+        # "own-history" marks the trim that keeps the history of an account
+        # with no provider history (manual, or valuations only), so a series
+        # cached under a trim that cut it is not served again. "empty-before"
+        # marks the empty series for a period before any history, which was
+        # cached as zeros.
+        "start-#{series_history_start}-own-history-empty-before",
+        user&.id,
+        ExchangeRate::CONVERSION_CACHE_VERSION,
+        ExchangeRate.updated_at_version,
+        family.date_format,
+        I18n.locale,
+        shares_version,
+        holdings_version,
+        period.start_date,
+        period.end_date
+      ].compact.join("_")
+
+      family.build_cache_key(key, invalidate_on_data_updates: true)
+    end
+
+    # Memoized: one instance builds a key per series kind it is asked for,
+    # and the versions need not be re-queried between them.
+    def shares_version
+      return nil unless user
+
+      @shares_version ||= begin
+        shares = AccountShare.where(user: user)
+        "#{shares.count}-#{shares.maximum(:updated_at)&.to_f || 0}"
+      end
+    end
+
+    # Count plus latest timestamp over the holdings the series can read, so a
+    # cost-basis edit, unlock or remap (rows rewritten in place) and a
+    # deletion (a row gone, timestamps unchanged) each move every series key.
+    def holdings_version
+      @holdings_version ||= begin
+        # The provider-linked count covers an unlink, which clears
+        # account_provider_id with update_all and leaves updated_at alone,
+        # yet moves the supported-history trim that reads that column.
+        count, linked, latest = Holding.where(account_id: historical_scope.account_ids)
+          .pick(Arel.sql("COUNT(*), COUNT(account_provider_id), MAX(updated_at)"))
+        "#{count}-#{linked}-#{latest&.to_f || 0}"
+      end
+    end
+
     # Today's rates for every currency present on the family's investment
     # accounts and their holdings. Mirrors BalanceSheet::AccountTotals#exchange_rates.
     def exchange_rates
@@ -939,6 +1163,31 @@ class InvestmentStatement
 
     def investment_account_ids
       @investment_account_ids ||= investment_accounts.pluck(:id)
+    end
+
+    # Accounts with a balance #period_return_trend reads -- one in the period,
+    # or the last one before it -- in a currency with no rate into the family
+    # currency. ExchangeRate.rate_sql already leaves such a row out, but row
+    # by row: the two legs read different rows, so the start value could stay
+    # while the flows measured against it go, or the other way round.
+    def period_return_unconvertible_account_ids(period)
+      @period_return_unconvertible_account_ids ||= {}
+      @period_return_unconvertible_account_ids[period.date_range] ||= begin
+        rows = Balance
+          .where(account_id: investment_account_ids)
+          .where(<<~SQL.squish, start_date: period.date_range.begin, end_date: period.date_range.end)
+            balances.date BETWEEN :start_date AND :end_date
+            OR balances.date = (
+              SELECT MAX(b2.date) FROM balances b2
+              WHERE b2.account_id = balances.account_id AND b2.date < :start_date
+            )
+          SQL
+          .distinct
+          .pluck(:account_id, :currency)
+
+        missing = ExchangeRate.currencies_without_rate(rows.map(&:last), to: family.currency)
+        rows.select { |_, currency| missing.include?(currency) }.map(&:first).uniq
+      end
     end
 
     def report_accounts

@@ -4,6 +4,9 @@ class Provider::PluggyAdapter < Provider::Base
 
   # Register this adapter with the factory
   Provider::Factory.register("PluggyAccount", self)
+  declares_connection key: "pluggy", name: "Pluggy", panel: true,
+                      metadata: { region: "BR", kinds: %w[Bank Investment], maturity: :alpha, logo_text: "PG", logo_color: "#ef294b", domain: "pluggy.ai" },
+                      lists: { accounts_index: ->(items) { items.active.ordered.with_attached_logo.includes(:pluggy_accounts) } }
 
   # Define which account types this provider supports
   def self.supported_account_types

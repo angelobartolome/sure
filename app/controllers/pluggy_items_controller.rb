@@ -140,7 +140,7 @@ class PluggyItemsController < ApplicationController
       return if @pluggy_item&.credentials_configured?
 
       alert = t("pluggy_items.errors.no_credentials_configured")
-      if request.get?
+      if request.get? || request.head?
         frame_redirect_to settings_providers_path, alert: alert
       else
         redirect_to settings_providers_path, alert: alert

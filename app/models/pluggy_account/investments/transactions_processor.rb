@@ -28,10 +28,11 @@ class PluggyAccount::Investments::TransactionsProcessor
     return { imported: 0 } unless account
 
     rows = Array(pluggy_account.raw_investment_transactions_payload).map(&:with_indifferent_access)
-    rows = rows.reject { |row| Pluggy::Mapping.exchange_traded?(type: row[:investmentType]) }
+    exchange_traded, rows = rows.partition { |row| Pluggy::Mapping.exchange_traded?(type: row[:investmentType]) }
     rollovers, movements = rows.partition { |row| row[:rollover] }
 
     removed = remove_movements(rollovers.map { |row| "pluggy_invtx_#{row[:id]}" })
+    removed += remove_exchange_traded_movements(exchange_traded.map { |row| row[:investmentId] })
 
     imported = movements.count do |row|
       adopt_synthetic_entry(row)
@@ -62,6 +63,24 @@ class PluggyAccount::Investments::TransactionsProcessor
       return 0 if external_ids.empty?
 
       destroy_unprotected(movement_entries.where(external_id: external_ids))
+    end
+
+    # Exchange-traded positions are followed through holdings and trades, so cash movements
+    # booked for them earlier are removed.
+    def remove_exchange_traded_movements(investment_ids)
+      investment_ids = (investment_ids + exchange_traded_holding_ids).compact_blank.map(&:to_s).uniq
+      return 0 if investment_ids.empty?
+
+      destroy_unprotected(
+        movement_entries.joins("INNER JOIN transactions ON transactions.id = entries.entryable_id")
+          .where("transactions.extra -> 'pluggy' ->> 'investment_id' IN (?)", investment_ids)
+      )
+    end
+
+    def exchange_traded_holding_ids
+      Array(pluggy_account.raw_holdings_payload)
+        .select { |investment| Pluggy::Mapping.exchange_traded?(investment) }
+        .map { |investment| investment.with_indifferent_access[:id] }
     end
 
     # Leaves what the user edited or confirmed as a transfer.
