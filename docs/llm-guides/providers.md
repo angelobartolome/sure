@@ -55,10 +55,14 @@ metadata produces no badge; manual/CSV imports have no pending concept.
 | Plaid | [`PlaidEntry::Processor`](../../app/models/plaid_entry/processor.rb) stores bank/credit transaction `pending` and `pending_transaction_id` under `extra["plaid"]`; the linking ID supports pending-to-posted reconciliation. It also stores `original_description`, `payment_channel`, `transaction_code`, `payment_meta` and `counterparties`, and passes `replace_extra_namespaces: ["plaid"]` so the namespace is a snapshot of what Plaid currently reports. The investment transaction processor does not store pending metadata. |
 | Lunchflow | [`LunchflowEntry::Processor`](../../app/models/lunchflow_entry/processor.rb) stores the boolean-cast `isPending` value under `extra["lunchflow"]["pending"]` when the upstream key is present, or `true` when an unidentified card authorization hold is detected. |
 | Monobank | [`MonobankEntry::Processor`](../../app/models/monobank_entry/processor.rb) treats a `hold: true` statement item as pending and writes `extra["monobank"]["pending"]`. Monobank may settle a hold under a *different* id, so the settled record reconciles onto the pending entry through [`Account::ProviderImportAdapter`](../../app/models/account/provider_import_adapter.rb)'s amount/date lookup. A hold that simply disappears is pruned, but only when the statement request actually covered its date range, and never when the entry is `protected_from_sync?` — those only lose the pending flag. `currencyCode` on a statement item is the **operation** currency, not the account's — it varies between items on one account — so entries take their currency from `MonobankAccount#currency` and `currencyCode`/`operationAmount` populate `fx_from`/`fx_amount`. Those two are emitted only for a recognized foreign operation — a known `currencyCode` differing from the account currency, and for `fx_amount` a parseable `operationAmount`, whose failure is captured as a `provider_sync_error`. Independently of that, `operation_amount` keeps the raw minor-unit figure whenever it differs from `amount`. |
+| Pluggy | [`PluggyEntry::Processor`](../../app/models/pluggy_entry/processor.rb) treats a `PENDING` transaction status as pending and writes `extra["pluggy"]["pending"]` as true or false so a posted update clears it. Pluggy keeps the same transaction id from `PENDING` to `POSTED`, so the entry settles in place without amount/date reconciliation. Future-dated card installments are always skipped until their date. The namespace also carries `category_id`, `category`, `subcategory`, `own_money` (`transfer`, `card_payment` or `investment`), `installment` (for example `"2/6"`) and `operation_type`, and the processor passes `replace_extra_namespaces: ["pluggy"]`. See [the provider guide](../providers/pluggy.md). |
 
 SimpleFIN additionally stores `extra["simplefin"]["fx_from"]` when transaction and
 account currencies differ, and `fx_date` from the transacted date with posted-date
 fallback. Preserve these namespaced fields and the existing conversion behavior.
+Pluggy books a foreign-currency purchase in the account currency from
+`amountInAccountCurrency` and stores the original currency and amount as
+`extra["pluggy"]["fx_from"]` and `fx_amount`.
 
 Pending inclusion is provider- and layer-specific:
 
@@ -98,6 +102,11 @@ Pending inclusion is provider- and layer-specific:
   changing the [importer](../../app/models/monobank_item/importer.rb)'s request
   budgeting, and keep the pending lookback wide enough that live holds stay in the
   payload instead of being pruned as stale.
+- **Pluggy:** the [initializer](../../config/initializers/pluggy.rb) defaults
+  `config.x.pluggy.include_pending` to true, unlike Lunchflow;
+  `PLUGGY_INCLUDE_PENDING=0` (or `false`/`no`) imports only posted transactions.
+  The [entry processor](../../app/models/pluggy_entry/processor.rb) applies it at
+  processing time; it does not consult the shared SimpleFIN/Plaid setting.
 
 ## Exchange rate providers
 

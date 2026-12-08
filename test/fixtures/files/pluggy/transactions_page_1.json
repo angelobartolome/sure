@@ -1,0 +1,29 @@
+{
+  "next": "?accountId=aaaaaaaa-0000-4000-8000-000000000001&after=CURSOR2",
+  "results": [
+    {
+      "id": "tx-0001",
+      "accountId": "aaaaaaaa-0000-4000-8000-000000000001",
+      "date": "2026-11-20T00:00:00.000Z",
+      "description": "Compra débito PADARIA PAO DOURADO",
+      "amount": -25.5,
+      "amountInAccountCurrency": null,
+      "currencyCode": "BRL",
+      "type": "DEBIT",
+      "status": "POSTED",
+      "categoryId": "08010000"
+    },
+    {
+      "id": "tx-0002",
+      "accountId": "aaaaaaaa-0000-4000-8000-000000000001",
+      "date": "2026-11-21T01:30:00.000Z",
+      "description": "Pix recebido MARIA SILVA",
+      "amount": 3000,
+      "currencyCode": "BRL",
+      "type": "CREDIT",
+      "status": "POSTED",
+      "categoryId": "01000000",
+      "paymentData": { "payer": { "name": "MARIA SILVA" } }
+    }
+  ]
+}

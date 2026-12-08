@@ -1,0 +1,223 @@
+---
+pt-BR:
+  pluggy_items:
+    account_names:
+      card: Cartão
+      checking: Conta corrente
+      investments: Investimentos
+      savings: Poupança
+    complete_account_setup:
+      all_skipped: Todas as contas foram puladas. Nenhuma conta foi criada.
+      creation_failed: 'Falha ao criar as contas: %{error}'
+      no_accounts: Nenhuma conta para configurar.
+      success: "%{count} conta(s) criada(s)."
+    connection_description: Bancos, cartões e investimentos brasileiros via Pluggy
+    default_name: Conexão Pluggy
+    create:
+      success: Conexão Pluggy criada
+    destroy:
+      success: Conexão Pluggy removida
+    errors:
+      no_credentials_configured: Configure primeiro suas credenciais do Pluggy em Provedores.
+      provider_not_configured: O Pluggy não está configurado
+    investment_transactions:
+      contribution: Aplicação
+      withdrawal: Resgate
+    investment_trades:
+      buy: Compra
+      sell: Venda
+      funding_in: Aporte
+      funding_out: Retirada
+    link_accounts:
+      all_already_linked:
+        one: A conta selecionada (%{names}) já está vinculada
+        other: 'As %{count} contas selecionadas já estão vinculadas: %{names}'
+      api_error: 'Erro da API: %{message}'
+      invalid_account_names:
+        one: Não é possível vincular uma conta sem nome
+        other: Não é possível vincular %{count} contas sem nome
+      link_failed: Falha ao vincular as contas
+      no_accounts_selected: Selecione pelo menos uma conta
+      partial_invalid: "%{created_count} conta(s) vinculada(s), %{already_linked_count} já estavam vinculadas, %{invalid_count} conta(s) com nome inválido"
+      partial_success: "%{created_count} conta(s) vinculada(s). %{already_linked_count} conta(s) já estavam vinculadas: %{already_linked_names}"
+      success:
+        one: "%{count} conta vinculada"
+        other: "%{count} contas vinculadas"
+    link_existing_account:
+      account_already_linked: Esta conta já está vinculada a um provedor
+      api_error: 'Erro da API: %{message}'
+      invalid_account_name: Não é possível vincular uma conta sem nome
+      missing_parameters: Parâmetros obrigatórios ausentes
+      provider_account_already_linked: Esta conta do Pluggy já está vinculada a outra conta
+      provider_account_not_found: Conta do Pluggy não encontrada
+      success: "%{account_name} vinculada ao Pluggy"
+    loading:
+      loading_message: Carregando contas do Pluggy...
+      loading_title: Carregando
+    panel:
+      field_descriptions: 'Campos:'
+      fields:
+        client_id:
+          description: O client ID da sua aplicação Pluggy
+          label: Client ID
+          placeholder_new: Cole o client ID aqui
+          placeholder_update: Deixe em branco para manter o client ID salvo
+        client_secret:
+          description: O client secret da sua aplicação Pluggy. Ele expira 180 dias depois de gerado.
+          label: Client secret
+          placeholder_new: Cole o client secret aqui
+          placeholder_update: Deixe em branco para manter o client secret salvo
+        item_ids:
+          description: Um item ID (conexão) do Pluggy por linha, opcionalmente seguido de um nome para o banco, por exemplo 0c1d...:Corretora. O Meu Pluggy esconde o nome do banco; o nome informado é usado quando o código do banco não o identifica.
+          label: Item IDs
+          placeholder: 0c1d2e3f-0000-4000-8000-000000000000:Corretora
+        sync_start_date:
+          description: Até onde vai a primeira sincronização. Em branco, os últimos 12 meses, o máximo que o Pluggy guarda.
+          label: Sincronizar transações a partir de
+      optional: "(opcional)"
+      optional_with_default: "(opcional, padrão %{default_value})"
+      required: "(obrigatório)"
+      save_button: Salvar configuração
+      setup_instructions: 'Como configurar:'
+      status_configured_html: Configurado e pronto para uso. Acesse a aba <a href="%{accounts_path}" class="link">Contas</a> para configurar as contas.
+      status_not_configured: Não configurado
+      step_1: Crie uma aplicação no painel do Pluggy (dashboard.pluggy.ai) e copie o client ID e o client secret
+      step_2: Conecte seus bancos no Meu Pluggy (meu.pluggy.ai) e autorize sua aplicação; copie o item ID de cada conexão
+      step_3: Preencha os campos abaixo, salve e configure as novas contas na página Contas
+      update_button: Atualizar configuração
+    pluggy_item:
+      accounts_need_setup: Contas aguardando configuração
+      delete: Excluir conexão
+      deletion_in_progress: exclusão em andamento...
+      error: Erro
+      more_accounts_available:
+        one: Mais %{count} conta disponível
+        other: Mais %{count} contas disponíveis
+      no_accounts_description: Esta conexão ainda não tem contas vinculadas.
+      no_accounts_title: Nenhuma conta
+      provider_name: Pluggy
+      requires_update: A conexão precisa ser atualizada
+      setup_action: Configurar novas contas
+      setup_description: "%{linked} de %{total} contas vinculadas. Escolha quais contas importar do Pluggy."
+      setup_needed: Novas contas prontas para configurar
+      status_never: Nunca sincronizado
+      status_with_summary: Última sincronização há %{timestamp} - %{summary}
+      syncing: Sincronizando...
+      total: Total
+      unlinked: Não vinculadas
+      update_credentials: Atualizar credenciais
+    select_accounts:
+      accounts_selected: contas selecionadas
+      api_error: 'Erro da API: %{message}'
+      cancel: Cancelar
+      configure_name_in_provider: 'Não é possível importar: a conta não tem nome no Pluggy'
+      description: Selecione as contas que deseja vincular à sua conta %{product_name}.
+      link_accounts: Vincular contas selecionadas
+      no_accounts_found: Nenhuma conta encontrada. Verifique as credenciais e os item IDs.
+      no_name_placeholder: "(Sem nome)"
+      title: Selecionar contas do Pluggy
+    select_existing_account:
+      account_already_linked: Esta conta já está vinculada a um provedor
+      all_accounts_already_linked: Todas as contas do Pluggy já estão vinculadas
+      api_error: 'Erro da API: %{message}'
+      balance_label: 'Saldo:'
+      cancel: Cancelar
+      cancel_button: Cancelar
+      configure_name_in_provider: 'Não é possível importar: a conta não tem nome no Pluggy'
+      connect_hint: Conecte uma conta do Pluggy para sincronizar automaticamente.
+      description: Selecione uma conta do Pluggy para vincular a esta conta. As transações serão sincronizadas e deduplicadas automaticamente.
+      header: Vincular ao Pluggy
+      link_account: Vincular conta
+      link_button: Vincular esta conta
+      linking_to: 'Vinculando a:'
+      no_account_specified: Nenhuma conta informada
+      no_accounts: Nenhuma conta do Pluggy sem vínculo.
+      no_accounts_found: Nenhuma conta do Pluggy encontrada. Verifique as credenciais e os item IDs.
+      no_name_placeholder: "(Sem nome)"
+      settings_link: Ir para Provedores
+      subtitle: Escolha uma conta do Pluggy
+      title: Vincular %{account_name} ao Pluggy
+    setup_accounts:
+      account_type_label: 'Tipo de conta:'
+      account_types:
+        credit_card: Cartão de crédito
+        depository: Conta corrente ou poupança
+        loan: Empréstimo ou financiamento
+        other_asset: Outro ativo
+        skip: Pular esta conta
+      accounts_count:
+        one: "%{count} conta disponível"
+        other: "%{count} contas disponíveis"
+      all_accounts_linked: Todas as suas contas do Pluggy já foram configuradas.
+      api_error: 'Erro da API: %{message}'
+      balance: Saldo
+      cancel: Cancelar
+      choose_account_type: 'Escolha o tipo correto para cada conta do Pluggy:'
+      create_accounts: Criar contas
+      creating: Criando contas...
+      creating_accounts: Criando contas...
+      fetch_failed: Falha ao buscar as contas
+      historical_data_range: 'Período do histórico:'
+      import_selected: Importar contas selecionadas
+      instructions: Selecione as contas que deseja importar do Pluggy. Cada uma é criada com o tipo indicado; os investimentos ficam em uma conta por conexão.
+      no_accounts: Nenhuma conta sem vínculo nesta conexão Pluggy.
+      no_accounts_to_setup: Nenhuma conta para configurar
+      select_all: Selecionar todas
+      subtitle: Confirme as contas importadas
+      subtype_labels:
+        credit_card: ''
+        depository: 'Subtipo da conta:'
+        loan: 'Tipo de empréstimo:'
+        other_asset: ''
+      subtype_messages:
+        credit_card: Cartões de crédito são configurados automaticamente como cartão de crédito.
+        other_asset: Nenhuma opção adicional para outros ativos.
+      subtypes:
+        depository:
+          cd: Certificado de depósito
+          checking: Conta corrente
+          hsa: Conta saúde (HSA)
+          money_market: Money market
+          savings: Poupança
+        loan:
+          auto: Financiamento de veículo
+          mortgage: Financiamento imobiliário
+          other: Outro empréstimo
+          student: Crédito estudantil
+      sync_start_date_help: Escolha até quando buscar o histórico de transações.
+      sync_start_date_label: 'Sincronizar transações a partir de:'
+      title: Configurar suas contas do Pluggy
+      types:
+        credit_card: Cartão de crédito
+        depository: Conta corrente ou poupança
+        investment: Investimentos
+    sync:
+      status:
+        calculating: Calculando saldos...
+        checking_setup: Verificando a configuração das contas...
+        importing: Importando contas do Pluggy...
+        needs_setup: "%{count} contas aguardando configuração..."
+        processing: Processando transações...
+      success: Sincronização iniciada
+    sync_status:
+      no_accounts: Nenhuma conta encontrada
+      synced:
+        one: "%{count} conta sincronizada"
+        other: "%{count} contas sincronizadas"
+      synced_with_setup: "%{linked} sincronizadas, %{unlinked} aguardando configuração"
+    update:
+      success: Conexão Pluggy atualizada
+    warnings:
+      client_secret_expired: O client secret do Pluggy expirou. Gere um novo no painel do Pluggy e atualize-o em Configurações > Provedores.
+      consent_expired: O consentimento da conexão Pluggy %{name} expirou em %{date}; o Pluggy não devolve dados até ele ser renovado no Meu Pluggy.
+      consent_expiring: O consentimento da conexão Pluggy %{name} expira em %{date}. Renove-o no Meu Pluggy.
+      investments_missing: "O Pluggy não devolveu investimentos para %{name}, que tinha posições antes; as últimas posições conhecidas foram mantidas. Verifique a conexão no Meu Pluggy."
+      item_stale: A conexão Pluggy %{name} não é atualizada há %{days} dias. Reconecte-a no Meu Pluggy.
+      item_unhealthy: A conexão Pluggy %{name} não está atualizada (%{status}); exclusões ficam suspensas até ela se recuperar.
+  activerecord:
+    errors:
+      models:
+        pluggy_item:
+          attributes:
+            item_ids:
+              invalid_entries: 'contém valores inválidos: %{entries}. Use um item ID por linha, opcionalmente com :Nome'

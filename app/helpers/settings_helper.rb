@@ -137,6 +137,9 @@ module SettingsHelper
     when "sharesight"
       return { status: :off } unless @sharesight_items&.any?
       sync_based_summary(key)
+    when "pluggy"
+      return { status: :off } unless @pluggy_items&.any?
+      sync_based_summary(key)
     else
       { status: :off }
     end

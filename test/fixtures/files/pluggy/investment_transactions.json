@@ -1,0 +1,10 @@
+{
+  "total": 3,
+  "totalPages": 1,
+  "page": 1,
+  "results": [
+    { "id": "invtx-buy-1", "type": "BUY", "date": "2026-11-18T03:00:00.000Z", "amount": 1000, "netAmount": 1000 },
+    { "id": "invtx-tax-1", "type": "TAX", "date": "2026-11-19T03:00:00.000Z", "amount": 1.5 },
+    { "id": "invtx-old-buy", "type": "BUY", "date": "2024-01-02T03:00:00.000Z", "amount": 50 }
+  ]
+}

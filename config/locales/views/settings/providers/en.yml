@@ -71,6 +71,7 @@ en:
         akahu: Sync New Zealand financial institutions via Akahu.
         simplefin: Connect US bank accounts via the open SimpleFIN protocol.
         lunchflow: Connect 20k+ banks from 40+ countries (UK, EU, USA and more!)
+        pluggy: Brazilian banks, cards and investments, including Meu Pluggy connections
         redbark: Sync Australian bank accounts via Redbark open banking.
         up: Sync Australian Up bank accounts with a personal access token.
         monobank: Sync Ukrainian Monobank cards and jars with a personal API token.

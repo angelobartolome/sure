@@ -1,0 +1,68 @@
+<div id="pluggy-providers-panel" class="space-y-4">
+  <div class="prose prose-sm text-secondary">
+    <p class="text-primary font-medium"><%= t("pluggy_items.panel.setup_instructions") %></p>
+    <ol>
+      <li><%= t("pluggy_items.panel.step_1") %></li>
+      <li><%= t("pluggy_items.panel.step_2") %></li>
+      <li><%= t("pluggy_items.panel.step_3") %></li>
+    </ol>
+
+    <p class="text-primary font-medium"><%= t("pluggy_items.panel.field_descriptions") %></p>
+    <ul>
+      <li><strong><%= t("pluggy_items.panel.fields.client_id.label") %>:</strong> <%= t("pluggy_items.panel.fields.client_id.description") %> <%= t("pluggy_items.panel.required") %></li>
+      <li><strong><%= t("pluggy_items.panel.fields.client_secret.label") %>:</strong> <%= t("pluggy_items.panel.fields.client_secret.description") %> <%= t("pluggy_items.panel.required") %></li>
+      <li><strong><%= t("pluggy_items.panel.fields.item_ids.label") %>:</strong> <%= t("pluggy_items.panel.fields.item_ids.description") %></li>
+      <li><strong><%= t("pluggy_items.panel.fields.sync_start_date.label") %>:</strong> <%= t("pluggy_items.panel.fields.sync_start_date.description") %></li>
+    </ul>
+  </div>
+
+  <% error_msg = local_assigns[:error_message] || @error_message %>
+  <% if error_msg.present? %>
+    <%= render DS::Alert.new(message: error_msg, variant: :error) %>
+  <% end %>
+
+  <% pluggy_item = Current.family.pluggy_items.first_or_initialize %>
+  <% is_new_record = pluggy_item.new_record? %>
+
+  <%= styled_form_with model: pluggy_item,
+                       url: is_new_record ? pluggy_items_path : pluggy_item_path(pluggy_item),
+                       scope: :pluggy_item,
+                       method: is_new_record ? :post : :patch,
+                       data: { turbo: true },
+                       class: "space-y-3" do |form| %>
+    <%= form.text_field :client_id,
+                        label: t("pluggy_items.panel.fields.client_id.label"),
+                        placeholder: is_new_record ? t("pluggy_items.panel.fields.client_id.placeholder_new") : t("pluggy_items.panel.fields.client_id.placeholder_update"),
+                        type: :password %>
+
+    <%= form.text_field :client_secret,
+                        label: t("pluggy_items.panel.fields.client_secret.label"),
+                        placeholder: is_new_record ? t("pluggy_items.panel.fields.client_secret.placeholder_new") : t("pluggy_items.panel.fields.client_secret.placeholder_update"),
+                        type: :password %>
+
+    <%= form.text_area :item_ids,
+                       label: t("pluggy_items.panel.fields.item_ids.label"),
+                       placeholder: t("pluggy_items.panel.fields.item_ids.placeholder"),
+                       rows: 4,
+                       value: pluggy_item.item_ids %>
+
+    <%= form.date_field :sync_start_date,
+                        label: t("pluggy_items.panel.fields.sync_start_date.label"),
+                        value: pluggy_item.sync_start_date&.to_date %>
+
+    <div class="flex justify-end">
+      <%= form.submit is_new_record ? t("pluggy_items.panel.save_button") : t("pluggy_items.panel.update_button") %>
+    </div>
+  <% end %>
+
+  <% items = local_assigns[:pluggy_items] || @pluggy_items || Current.family.pluggy_items.where.not(client_id: [nil, ""]) %>
+  <div class="flex items-center gap-2">
+    <% if items&.any? %>
+      <div class="w-2 h-2 bg-success rounded-full"></div>
+      <p class="text-sm text-secondary"><%= t("pluggy_items.panel.status_configured_html", accounts_path: accounts_path).html_safe %></p>
+    <% else %>
+      <div class="w-2 h-2 bg-subdued rounded-full"></div>
+      <p class="text-sm text-secondary"><%= t("pluggy_items.panel.status_not_configured") %></p>
+    <% end %>
+  </div>
+</div>

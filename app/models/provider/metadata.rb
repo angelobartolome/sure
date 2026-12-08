@@ -5,6 +5,7 @@ class Provider
       akahu:          { region: "NZ",      kinds: %w[Bank Investment], maturity: :beta,   logo_text: "AK", logo_color: "#059669", domain: "akahu.nz" },
       simplefin:      { region: "US",      kinds: %w[Bank Investment], maturity: :stable, logo_text: "SF", logo_color: "#2563eb", domain: "simplefin.org" },
       lunchflow:      { region: "Global",  kinds: %w[Bank],            maturity: :stable, logo_text: "LF", logo_color: "#f97316", domain: "lunchflow.app" },
+      pluggy:         { region: "BR",      kinds: %w[Bank Investment], maturity: :alpha,  logo_text: "PG", logo_color: "#ef294b", domain: "pluggy.ai" },
       up:             { region: "AU",      kinds: %w[Bank],            maturity: :beta,   logo_text: "UP", logo_color: "#ea580c", domain: "up.com.au" },
       monobank:       { region: "UA",      kinds: %w[Bank],            maturity: :alpha,  logo_text: "MB", logo_color: "#111827", domain: "monobank.ua" },
       fio:            { region: "CZ",      kinds: %w[Bank],            maturity: :alpha,  logo_text: "FI", logo_color: "#1d4ed8", domain: "fio.cz", name: "Fio banka" },

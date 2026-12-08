@@ -71,6 +71,7 @@ pt-BR:
         akahu: Sincronize instituições financeiras da Nova Zelândia via Akahu.
         simplefin: Conecte contas bancárias dos EUA pelo protocolo aberto SimpleFIN.
         lunchflow: Conecte mais de 20 mil bancos de mais de 40 países (Reino Unido, UE, EUA e mais!)
+        pluggy: Bancos, cartões e investimentos brasileiros, incluindo conexões do Meu Pluggy
         redbark: Sincronize contas bancárias australianas via open banking da Redbark.
         up: Sincronize contas do banco australiano Up com um token de acesso pessoal.
         monobank: Sincronize cartões e cofrinhos do Monobank ucraniano com um token de API pessoal.

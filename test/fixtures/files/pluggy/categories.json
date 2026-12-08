@@ -1,0 +1,13 @@
+{
+  "total": 6,
+  "totalPages": 1,
+  "page": 1,
+  "results": [
+    { "id": "01000000", "description": "Income", "descriptionTranslated": "Renda" },
+    { "id": "04000000", "description": "Same person transfer", "descriptionTranslated": "Transferência mesma titularidade" },
+    { "id": "08000000", "description": "Shopping", "descriptionTranslated": "Compras" },
+    { "id": "08010000", "description": "Online shopping", "descriptionTranslated": "Compras online", "parentId": "08000000" },
+    { "id": "19000000", "description": "Transportation", "descriptionTranslated": "Transporte" },
+    { "id": "19050000", "description": "Parking", "descriptionTranslated": "Estacionamento", "parentId": "19000000" }
+  ]
+}

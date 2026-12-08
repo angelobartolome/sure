@@ -1,0 +1,42 @@
+<%= turbo_frame_tag "modal" do %>
+  <%= render DS::Dialog.new do |dialog| %>
+    <% dialog.with_header(title: t(".title")) %>
+
+    <% dialog.with_body do %>
+      <div class="space-y-4">
+        <p class="text-sm text-secondary">
+          <%= t(".description", product_name: product_name) %>
+        </p>
+
+        <%= form_with url: link_accounts_pluggy_items_path, method: :post, class: "space-y-4", data: { turbo_frame: "_top" } do %>
+          <%= hidden_field_tag :accountable_type, @accountable_type %>
+          <%= hidden_field_tag :return_to, @return_to %>
+
+          <div class="space-y-2">
+            <% @pluggy_accounts.each do |pluggy_account| %>
+              <%= tag.label for: dom_id(pluggy_account, :select), class: "flex items-start gap-3 p-3 border border-primary rounded-lg hover:bg-subtle cursor-pointer transition-colors" do %>
+                <%= check_box_tag "selected_account_ids[]", pluggy_account.id, false, id: dom_id(pluggy_account, :select), class: "checkbox checkbox--dark mt-1" %>
+                <div class="flex-1">
+                  <div class="font-medium text-sm text-primary"><%= pluggy_account.name %></div>
+                  <div class="text-xs text-secondary mt-1">
+                    <%= t("pluggy_items.setup_accounts.types.#{pluggy_account.suggested_accountable_type.first.underscore}") %> • <%= pluggy_account.currency %>
+                  </div>
+                </div>
+              <% end %>
+            <% end %>
+          </div>
+
+          <div class="flex gap-2 justify-end pt-4">
+            <%= render DS::Link.new(
+              text: t(".cancel"),
+              variant: "secondary",
+              href: @return_to || new_account_path,
+              data: { turbo_frame: "_top", action: "DS--dialog#close" }
+            ) %>
+            <%= render DS::Button.new(text: t(".link_accounts"), variant: :primary, type: :submit) %>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>

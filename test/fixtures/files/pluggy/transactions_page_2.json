@@ -1,0 +1,16 @@
+{
+  "next": null,
+  "results": [
+    {
+      "id": "tx-0003",
+      "accountId": "aaaaaaaa-0000-4000-8000-000000000001",
+      "date": "2026-11-25T00:00:00.000Z",
+      "description": "Transferência enviada|Fulano de Tal",
+      "amount": -500,
+      "currencyCode": "BRL",
+      "type": "DEBIT",
+      "status": "POSTED",
+      "categoryId": "04000000"
+    }
+  ]
+}

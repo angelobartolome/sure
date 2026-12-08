@@ -1,0 +1,62 @@
+{
+  "total": 4,
+  "totalPages": 1,
+  "page": 1,
+  "results": [
+    {
+      "id": "inv-cdb-1",
+      "itemId": "11111111-1111-4111-8111-111111111111",
+      "type": "FIXED_INCOME",
+      "subtype": "CDB",
+      "name": "CDB - NU FINANCEIRA S.A. - SOCIEDADE DE CREDITO, FINANCIAMENTO E INVESTIMENTO",
+      "balance": 1000.1,
+      "amount": 1010,
+      "currencyCode": "BRL",
+      "status": "ACTIVE",
+      "rate": 100,
+      "rateType": "CDI",
+      "issueDate": "2025-08-25T03:00:00.000Z",
+      "dueDate": "2027-08-25T03:00:00.000Z"
+    },
+    {
+      "id": "inv-cdb-2",
+      "itemId": "11111111-1111-4111-8111-111111111111",
+      "type": "FIXED_INCOME",
+      "subtype": "CDB",
+      "name": "CDB - NU FINANCEIRA S.A. - SOCIEDADE DE CREDITO, FINANCIAMENTO E INVESTIMENTO",
+      "balance": 2000.2,
+      "amount": 2020,
+      "currencyCode": "BRL",
+      "status": "ACTIVE",
+      "rate": 100,
+      "rateType": "CDI",
+      "issueDate": "2026-01-10T03:00:00.000Z",
+      "dueDate": "2028-01-10T03:00:00.000Z"
+    },
+    {
+      "id": "inv-stock-1",
+      "itemId": "11111111-1111-4111-8111-111111111111",
+      "type": "EQUITY",
+      "subtype": "STOCK",
+      "name": "Amazon.com Inc.",
+      "code": "AMZN",
+      "quantity": 2,
+      "value": 200,
+      "balance": 400,
+      "currencyCode": "BRL",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "inv-cdb-closed",
+      "itemId": "11111111-1111-4111-8111-111111111111",
+      "type": "FIXED_INCOME",
+      "subtype": "CDB",
+      "name": "CDB - NU FINANCEIRA S.A.",
+      "balance": 0,
+      "currencyCode": "BRL",
+      "status": "TOTAL_WITHDRAWAL",
+      "rate": 110,
+      "rateType": "CDI"
+    }
+  ]
+}
