@@ -25,6 +25,14 @@ class PluggyAccount::Investments::PositionsTest < ActiveSupport::TestCase
     assert_equal BigDecimal("200"), stock.price
   end
 
+  test "values positions net of the taxes withheld on redemption when asked" do
+    positions = PluggyAccount::Investments::Positions.new(@investments, net: true).to_a.index_by(&:name)
+
+    cdb = positions["CDB 100% CDI"]
+    assert_equal BigDecimal("3000.30"), cdb.amount
+    assert_equal BigDecimal("3000.30"), cdb.quantity
+  end
+
   test "synthetic tickers are stable and differ between items" do
     other_item = @investments.map { |inv| inv.merge("itemId" => "22222222-2222-4222-8222-222222222222") }
     ticker = ->(list) { PluggyAccount::Investments::Positions.new(list).to_a.find { |p| p.name == "CDB 100% CDI" }.ticker }

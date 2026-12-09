@@ -50,6 +50,14 @@
                         label: t("pluggy_items.panel.fields.sync_start_date.label"),
                         value: pluggy_item.sync_start_date&.to_date %>
 
+    <div class="flex items-center justify-between gap-3 py-2">
+      <div class="space-y-1">
+        <p class="text-sm text-primary"><%= t("pluggy_items.panel.fields.investment_value_net.label") %></p>
+        <p class="text-secondary text-sm"><%= t("pluggy_items.panel.fields.investment_value_net.description") %></p>
+      </div>
+      <%= form.toggle :investment_value_net %>
+    </div>
+
     <div class="flex justify-end">
       <%= form.submit is_new_record ? t("pluggy_items.panel.save_button") : t("pluggy_items.panel.update_button") %>
     </div>

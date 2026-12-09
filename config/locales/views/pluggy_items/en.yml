@@ -67,6 +67,9 @@ en:
           label: Client secret
           placeholder_new: Paste the client secret here
           placeholder_update: Leave empty to keep the saved client secret
+        investment_value_net:
+          description: Value investments at what a redemption pays out, after the income tax and IOF withheld, as the bank apps show them. Turn off to show the gross value before those taxes. Changing it resyncs the connection.
+          label: Show investments net of taxes
         item_ids:
           description: One Pluggy item (connection) ID per line, optionally followed by a label naming the bank, e.g. 0c1d...:Corretora. Meu Pluggy hides the bank name, and the label is used when the bank code does not tell it.
           label: Item IDs

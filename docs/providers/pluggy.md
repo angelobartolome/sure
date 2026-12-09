@@ -178,10 +178,15 @@ All positions of an item go into its one investment account, grouped into holdin
 
 Positions without a market ticker get a synthetic, offline ticker
 (`PLUGGY:<hash>`) derived from their Pluggy identity, never from their name. They are
-counted in units of R$ 1: quantity is the position's gross value (Pluggy's `amount`, before the income tax and IOF
-withheld on redemption; `balance` is the net value), price is 1. Closed positions (`TOTAL_WITHDRAWAL` or a
-zero value) are dropped. The account's balance is the sum of the open positions' gross
-values, as the bank apps show it.
+counted in units of R$ 1: quantity is the position's value, price is 1. Closed positions
+(`TOTAL_WITHDRAWAL` or a zero value) are dropped. The account's balance is the sum of the open
+positions' values.
+
+Each connection chooses how positions are valued, with "Show investments net of taxes" in its
+provider settings (`pluggy_items.investment_value_net`). On, the default, a position is worth
+Pluggy's `balance`: what a redemption pays out after the income tax and IOF withheld, as the bank
+apps show it. That value steps up on the dates a position moves to a lower tax bracket. Off, it is
+worth the gross `amount`, before those taxes. Changing the setting resyncs the connection.
 
 Investment `BUY` and `SELL` are booked as **cash movements** on the investments account
 (`Aplicação - CDB 100% CDI`, `Resgate - …`), and also as **trades** (see below). A `SELL` uses the net amount,

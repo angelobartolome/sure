@@ -63,12 +63,14 @@ module Pluggy::Mapping
     BigDecimal(value.to_s).round(2)
   end
 
-  # A position's gross value, the one the bank apps show. Pluggy's `balance` is net of the
-  # income tax and IOF withheld on redemption, which shrink with the holding period and so
-  # would make the value jump on bracket dates. Falls back to `balance` when `amount` is absent.
-  def investment_value(investment)
+  # A position's value. Net is Pluggy's `balance`: what a redemption pays out after the
+  # income tax and IOF withheld, as the bank apps show it. Those shrink with the holding
+  # period, so the net value steps up on bracket dates. Gross is `amount`, before them.
+  # Each falls back to the other when absent.
+  def investment_value(investment, net: false)
     inv = investment.with_indifferent_access
-    money(inv[:amount].presence || inv[:balance] || 0)
+    preferred, fallback = net ? %i[balance amount] : %i[amount balance]
+    money(inv[preferred].presence || inv[fallback] || 0)
   end
 
   def institution_from_compe(transfer_number)

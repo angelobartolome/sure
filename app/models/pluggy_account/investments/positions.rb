@@ -7,18 +7,20 @@
 # - listed assets with a ticker (stocks, ETFs, BDRs, REITs) are one holding per ticker
 # - anything else (funds, COE, pension) is one holding per position
 # Fixed income and funds have no market price, so they are counted in units of R$ 1 (one
-# currency unit): quantity is the net balance Pluggy reports, price is 1. Applications and
+# currency unit): quantity is the position's value, price is 1. Applications and
 # redemptions then add and remove units one to one, which lets Sure rebuild the holding's
 # history from its trades (see TradesProcessor).
 class PluggyAccount::Investments::Positions
   Position = Struct.new(:key, :name, :ticker, :listed, :quantity, :price, :amount, :currency, :investment_ids, keyword_init: true)
 
-  def initialize(investments)
+  # net: value positions after the tax withheld on redemption (see Pluggy::Mapping.investment_value).
+  def initialize(investments, net: false)
     @investments = Array(investments).map(&:with_indifferent_access)
+    @net = net
   end
 
   def open_investments
-    @investments.reject { |investment| PluggyAccount.closed_position?(investment) }
+    @investments.reject { |investment| PluggyAccount.closed_position?(investment, net: @net) }
   end
 
   def to_a
@@ -72,7 +74,7 @@ class PluggyAccount::Investments::Positions
 
     def build(key, members)
       sample = members.first
-      amount = members.sum { |inv| Pluggy::Mapping.investment_value(inv) }
+      amount = members.sum { |inv| Pluggy::Mapping.investment_value(inv, net: @net) }
       listed = key.start_with?("ticker:")
       if listed
         quantity = members.sum { |inv| BigDecimal((inv[:quantity] || 0).to_s) }

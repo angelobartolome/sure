@@ -39,6 +39,12 @@ class Pluggy::MappingTest < ActiveSupport::TestCase
     assert_equal BigDecimal("0"), Pluggy::Mapping.investment_value(cdb(balance: nil))
   end
 
+  test "values a position net, after the taxes withheld on redemption" do
+    assert_equal BigDecimal("3407.06"), Pluggy::Mapping.investment_value(cdb(balance: 3407.06, amount: 3503.36), net: true)
+    assert_equal BigDecimal("500"), Pluggy::Mapping.investment_value(cdb(balance: nil, amount: 500), net: true)
+    assert_equal BigDecimal("0"), Pluggy::Mapping.investment_value(cdb(balance: nil), net: true)
+  end
+
   test "names bank accounts by kind and cards by product" do
     nubank = account(name: "Nu Pagamentos S.A. - Instituicao de Pagamento", marketingName: "Nu Pagamentos S.A. (Conta Pre-paga)", number: "12345678-9")
     assert_equal "Nubank - Checking 6789", Pluggy::Mapping.bank_account_name(nubank, institution: "Nubank")

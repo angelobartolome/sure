@@ -80,7 +80,7 @@ class PluggyAccount::Investments::HoldingsProcessor
     end
 
     def positions
-      PluggyAccount::Investments::Positions.new(pluggy_account.raw_holdings_payload).to_a
+      pluggy_account.investment_positions.to_a
     end
 
     def import(position, date)

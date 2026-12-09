@@ -23,6 +23,8 @@ class PluggyItemsController < ApplicationController
     attributes = attributes.except(:client_secret) if attributes[:client_secret].blank?
 
     if @pluggy_item.update(attributes)
+      # Balances and holdings are valued during sync, so a new basis needs a resync.
+      @pluggy_item.sync_later if @pluggy_item.saved_change_to_investment_value_net? && !@pluggy_item.syncing?
       render_provider_panel("pluggy", notice: t(".success"))
     else
       render_provider_panel("pluggy", alert: @pluggy_item.errors.full_messages.join(", "))
@@ -153,7 +155,8 @@ class PluggyItemsController < ApplicationController
         :sync_start_date,
         :client_id,
         :client_secret,
-        :item_ids
+        :item_ids,
+        :investment_value_net
       )
     end
 

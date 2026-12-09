@@ -44,6 +44,21 @@ class PluggyItemsControllerTest < ActionDispatch::IntegrationTest
     assert_nil @checking.reload.account_provider
   end
 
+  test "changing how investments are valued resyncs the connection" do
+    assert @pluggy_item.investment_value_net?
+
+    assert_enqueued_with(job: SyncJob) do
+      patch pluggy_item_path(@pluggy_item), params: { pluggy_item: { investment_value_net: "0" } }
+    end
+    assert_not @pluggy_item.reload.investment_value_net?
+  end
+
+  test "saving without changing how investments are valued does not resync" do
+    assert_no_enqueued_jobs(only: SyncJob) do
+      patch pluggy_item_path(@pluggy_item), params: { pluggy_item: { name: "Renamed", investment_value_net: "1" } }
+    end
+  end
+
   test "lists unlinked Pluggy accounts when adding an account, ignoring external return paths" do
     get select_accounts_pluggy_items_path(accountable_type: "Depository", return_to: "javascript:alert(1)")
 

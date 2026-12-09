@@ -52,7 +52,7 @@ class PluggyAccount::Investments::TransactionsProcessor
     end
 
     def positions
-      @positions ||= PluggyAccount::Investments::Positions.new(pluggy_account.raw_holdings_payload)
+      @positions ||= pluggy_account.investment_positions
     end
 
     def movement_entries

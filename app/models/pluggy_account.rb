@@ -105,10 +105,11 @@ class PluggyAccount < ApplicationRecord
   end
 
   # The synthetic account holding every investment position of one Pluggy item.
-  # Its balance is the sum of the open positions' gross values (Pluggy::Mapping.investment_value).
+  # Its balance is the sum of the open positions' values, net or gross as the item is set.
   def upsert_investments!(pluggy_item_external_id:, investments:, institution:)
-    open_positions = investments.map(&:with_indifferent_access).reject { |inv| self.class.closed_position?(inv) }
-    total = open_positions.sum { |inv| Pluggy::Mapping.investment_value(inv) }
+    net = investment_value_net?
+    open_positions = investments.map(&:with_indifferent_access).reject { |inv| self.class.closed_position?(inv, net: net) }
+    total = open_positions.sum { |inv| Pluggy::Mapping.investment_value(inv, net: net) }
     currency = open_positions.filter_map { |inv| parse_currency(inv[:currencyCode]) }.first
 
     update!(
@@ -125,9 +126,17 @@ class PluggyAccount < ApplicationRecord
   end
 
   # A position that was fully redeemed (TOTAL_WITHDRAWAL) or is worth nothing.
-  def self.closed_position?(investment)
+  def self.closed_position?(investment, net: false)
     inv = investment.with_indifferent_access
-    inv[:status] == "TOTAL_WITHDRAWAL" || Pluggy::Mapping.investment_value(inv).zero?
+    inv[:status] == "TOTAL_WITHDRAWAL" || Pluggy::Mapping.investment_value(inv, net: net).zero?
+  end
+
+  def investment_value_net?
+    pluggy_item.investment_value_net?
+  end
+
+  def investment_positions
+    PluggyAccount::Investments::Positions.new(raw_holdings_payload, net: investment_value_net?)
   end
 
   # Stores the transactions of the latest fetch together with the window it covered and

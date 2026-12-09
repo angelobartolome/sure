@@ -44,9 +44,17 @@ class PluggyItem::ImporterTest < ActiveSupport::TestCase
     ], names
 
     investments = @pluggy_item.pluggy_accounts.find_by(kind: "investments")
-    assert_equal BigDecimal("3430.00"), investments.current_balance # gross values; closed position excluded
+    assert_equal BigDecimal("3400.30"), investments.current_balance # net values; closed position excluded
     assert_equal "Compras", @pluggy_item.reload.raw_institution_payload.dig("categories", "08000000")
     assert_equal true, @pluggy_item.item_snapshots.dig(ITEM_ID, "healthy")
+  end
+
+  test "values investments gross when the connection is set to" do
+    @pluggy_item.update!(investment_value_net: false)
+    import
+
+    investments = @pluggy_item.pluggy_accounts.find_by(kind: "investments")
+    assert_equal BigDecimal("3430.00"), investments.current_balance
   end
 
   test "names accounts in the family's locale" do
@@ -147,7 +155,7 @@ class PluggyItem::ImporterTest < ActiveSupport::TestCase
     assert_equal BigDecimal("1520.35"), checking.reload.balance
     assert_equal BigDecimal("3480.9"), card.reload.balance # amount owed, as Sure stores liabilities
 
-    assert_equal BigDecimal("3430"), investments.reload.balance
+    assert_equal BigDecimal("3400.30"), investments.reload.balance
     contribution = investments.entries.find_by(external_id: "pluggy_invtx_invtx-buy-1")
     assert_equal BigDecimal("-1000"), contribution.amount
     assert_equal "Investment - CDB 100% CDI", contribution.name
@@ -159,7 +167,7 @@ class PluggyItem::ImporterTest < ActiveSupport::TestCase
     assert_equal 2, holdings.size
     assert_equal BigDecimal("400"), holdings["AMZN"].amount
     cdb = holdings.values.find { |h| h.security.ticker.start_with?("PLUGGY:") }
-    assert_equal BigDecimal("3030"), cdb.amount
+    assert_equal BigDecimal("3000.30"), cdb.amount
     assert cdb.security.offline
 
     amzn = investments.entries.find_by!(external_id: "pluggy_invtrade_invtx-amzn-buy")

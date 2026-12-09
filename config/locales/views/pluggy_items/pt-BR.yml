@@ -67,6 +67,9 @@ pt-BR:
           label: Client secret
           placeholder_new: Cole o client secret aqui
           placeholder_update: Deixe em branco para manter o client secret salvo
+        investment_value_net:
+          description: Mostra os investimentos pelo valor líquido de resgate, já descontados o imposto de renda e o IOF, como nos apps dos bancos. Desative para ver o valor bruto, antes desses impostos. Alterar esta opção sincroniza a conexão novamente.
+          label: Mostrar investimentos líquidos de impostos
         item_ids:
           description: Um item ID (conexão) do Pluggy por linha, opcionalmente seguido de um nome para o banco, por exemplo 0c1d...:Corretora. O Meu Pluggy esconde o nome do banco; o nome informado é usado quando o código do banco não o identifica.
           label: Item IDs
